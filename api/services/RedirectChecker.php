@@ -18,10 +18,19 @@ class RedirectChecker {
             'error' => null
         ];
 
+        require_once __DIR__ . '/SsrfGuard.php';
+
         try {
             $parsedInit = parse_url($urlString);
             if (!isset($parsedInit['scheme']) || !in_array(strtolower($parsedInit['scheme']), ['http', 'https'])) {
                 $result['status'] = "INVALID_PROTOCOL";
+                return $result;
+            }
+
+            if (!SsrfGuard::isSafeUrl($urlString)) {
+                $result['status'] = "BLOCKED_PRIVATE_HOST";
+                $result['error'] = "Target host resolves to a private or restricted IP address";
+                $result['checked'] = true;
                 return $result;
             }
 
@@ -85,6 +94,13 @@ class RedirectChecker {
                         if (in_array($nextUrl, $chain)) {
                             $result['redirectLoop'] = true;
                             $result['status'] = "LOOP_DETECTED";
+                            $result['checked'] = true;
+                            break;
+                        }
+
+                        if (!SsrfGuard::isSafeUrl($nextUrl)) {
+                            $result['status'] = "BLOCKED_PRIVATE_HOST";
+                            $result['error'] = "Redirect target resolves to a private or restricted IP address";
                             $result['checked'] = true;
                             break;
                         }

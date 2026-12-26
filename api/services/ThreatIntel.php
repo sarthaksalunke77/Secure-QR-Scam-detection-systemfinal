@@ -21,16 +21,11 @@ class ThreatIntel {
         ];
 
         try {
-            // 1. Read API keys
-            $keysFile = __DIR__ . '/../keys.json';
-            $keys = [];
-            if (file_exists($keysFile)) {
-                $keys = json_decode(file_get_contents($keysFile), true) ?: [];
-            }
-
-            $vtKey = $keys['virustotal'] ?? '';
-            $gsbKey = $keys['google_safe_browsing'] ?? '';
-            $abuseKey = $keys['abuseipdb'] ?? '';
+            // 1. Read API keys (Environment variables first, fallback to keys.json for local dev)
+            require_once __DIR__ . '/../auth.php';
+            $vtKey = fraudeyeGetConfigValue('VT_API_KEY', 'virustotal');
+            $gsbKey = fraudeyeGetConfigValue('GSB_API_KEY', 'google_safe_browsing');
+            $abuseKey = fraudeyeGetConfigValue('ABUSEIPDB_API_KEY', 'abuseipdb');
 
             // Check if keys are actual keys or placeholders
             $isVtConfigured = !empty($vtKey) && $vtKey !== 'Google Cloud Console' && $vtKey !== 'virustotal.com';

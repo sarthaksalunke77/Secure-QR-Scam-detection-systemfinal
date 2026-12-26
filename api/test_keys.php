@@ -1,22 +1,26 @@
 <?php
+require_once 'auth.php';
+fraudeyeRequireAuthJson();
 header('Content-Type: application/json');
 
-$keysFile = __DIR__ . '/keys.json';
-$keys = file_exists($keysFile) ? json_decode(file_get_contents($keysFile), true) : [];
+$vtKey = fraudeyeGetConfigValue('VT_API_KEY', 'virustotal');
+$gsbKey = fraudeyeGetConfigValue('GSB_API_KEY', 'google_safe_browsing');
+$abuseKey = fraudeyeGetConfigValue('ABUSEIPDB_API_KEY', 'abuseipdb');
 
-$hasGoogle = !empty($keys['google_safe_browsing']);
-$hasVt = !empty($keys['virustotal']);
+$placeholders = ['Google Cloud Console', 'virustotal.com'];
+$hasGoogle = !empty($gsbKey) && !in_array($gsbKey, $placeholders, true);
+$hasVt = !empty($vtKey) && !in_array($vtKey, $placeholders, true);
+$hasAbuse = !empty($abuseKey) && !in_array($abuseKey, $placeholders, true);
 
-if ($hasGoogle || $hasVt) {
-    // Simulate successful API connection if at least one key is present
+if ($hasGoogle || $hasVt || $hasAbuse) {
     echo json_encode([
         'success' => true,
-        'message' => 'Connection successful! APIs are reachable.'
+        'message' => 'API keys detected and ready.'
     ]);
 } else {
     echo json_encode([
         'success' => false,
-        'message' => 'No API keys configured. Please save a key first.'
+        'message' => 'No API keys configured. Running with Local Heuristic Engine.'
     ]);
 }
 ?>

@@ -25,10 +25,10 @@ class UpiVerification {
             ];
         }
 
-        // Load API Keys
-        $keys = json_decode(file_get_contents(__DIR__ . '/../keys.json'), true);
-        $apiKey = $keys['rapidapi_upi_key'] ?? '';
-        $apiHost = $keys['rapidapi_upi_host'] ?? 'upi-verification1.p.rapidapi.com';
+        // Load API Keys (Environment variables first, fallback to keys.json for local dev)
+        require_once __DIR__ . '/../auth.php';
+        $apiKey = fraudeyeGetConfigValue('RAPIDAPI_UPI_KEY', 'rapidapi_upi_key');
+        $apiHost = fraudeyeGetConfigValue('RAPIDAPI_UPI_HOST', 'rapidapi_upi_host', 'upi-verification1.p.rapidapi.com');
 
         // If no API key is configured, fallback to safe unverified state
         if (empty($apiKey)) {
@@ -36,7 +36,7 @@ class UpiVerification {
                 'success' => false,
                 'accountHolderName' => null,
                 'status' => 'UNVERIFIED',
-                'error' => 'API Key not configured in keys.json'
+                'error' => 'UPI Verification API key not configured'
             ];
         }
 

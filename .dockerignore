@@ -1,0 +1,22 @@
+.git
+.gitignore
+.env
+.env.*
+backend
+frontend
+final year project 26-27
+node_modules
+*.pptx
+~$*
+*.md
+*.bak
+*.log
+api/keys.json
+api/db/*.db
+api/run_self_test.php
+test_api.php
+test_engine.php
+check_db.php
+check_report.php
+export-doc.cjs
+

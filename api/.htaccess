@@ -1,0 +1,18 @@
+# Protect API database, keys, services, and self-test scripts
+Options -Indexes
+
+<FilesMatch "(keys\.json|\.(db|sqlite|sqlite3|bak|log)|^run_self_test\.php$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(db|services)(/|$) - [F,L,NC]
+</IfModule>
+

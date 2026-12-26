@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../api/auth.php';
+fraudeyeRequireAuthPage();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,7 +33,7 @@
                         }, 'google_translate_element');
                     }
                 </script>
-                <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+                <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
                 <a href="index.php" class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors">
                     <i class="ph ph-activity"></i> Home

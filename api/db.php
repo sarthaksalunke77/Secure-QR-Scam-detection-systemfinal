@@ -1,9 +1,16 @@
 <?php
 date_default_timezone_set('Asia/Kolkata');
 // db.php
-// SQLite database connection
+// SQLite database connection (supports DB_PATH environment variable for production)
 
-$dbPath = __DIR__ . '/db/fraudeye.db';
+$envDbPath = getenv('DB_PATH');
+$dbPath = ($envDbPath !== false && trim($envDbPath) !== '') ? trim($envDbPath) : (__DIR__ . '/db/fraudeye.db');
+$dbDir = dirname($dbPath);
+if (!is_dir($dbDir)) {
+    @mkdir($dbDir, 0775, true);
+}
+
+$isProduction = in_array(strtolower(trim((string)(getenv('APP_ENV') ?: 'development'))), ['production', 'prod'], true);
 
 try {
     $db = new PDO("sqlite:" . $dbPath);
@@ -90,7 +97,14 @@ try {
     )");
 
 } catch (PDOException $e) {
-    echo "Connection failed: " . $e->getMessage();
+    error_log("FraudEye DB connection failed: " . $e->getMessage());
+    http_response_code(500);
+    if ($isProduction) {
+        header('Content-Type: application/json');
+        echo json_encode(['error' => 'Database connection error. Please contact the administrator.']);
+    } else {
+        echo "Connection failed: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    }
     exit;
 }
 ?>

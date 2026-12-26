@@ -1,4 +1,6 @@
 <?php
+require_once 'api/auth.php';
+fraudeyeRequireAuthPage();
 require_once 'api/db.php';
 
 $id = $_GET['id'] ?? null;

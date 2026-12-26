@@ -95,6 +95,10 @@
 
         btnStart.addEventListener('click', async () => {
             hideError();
+            if (!window.isSecureContext) {
+                showError("Live camera access requires HTTPS (or localhost). Please open this site using https:// or use Upload Image.");
+                return;
+            }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 showError("Camera API is not supported in this browser.");
                 return;

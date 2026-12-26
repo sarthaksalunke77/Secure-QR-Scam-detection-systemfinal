@@ -1,4 +1,6 @@
 <?php
+require_once 'auth.php';
+fraudeyeRequireAuthJson();
 require_once 'db.php';
 
 header('Content-Type: application/json');
@@ -10,8 +12,8 @@ try {
     $params = [];
 
     if ($days !== 'all') {
-        $whereClause .= " AND timestamp >= datetime('now', ?)";
-        $params[] = '-' . (int)$days . ' days';
+        $whereClause .= " AND timestamp >= ?";
+        $params[] = date('Y-m-d H:i:s', strtotime('-' . max(1, (int)$days) . ' days'));
     }
 
     // Group by original_payload and count

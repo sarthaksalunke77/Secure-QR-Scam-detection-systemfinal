@@ -1,4 +1,7 @@
 <?php
+require_once 'auth.php';
+fraudeyeRequireAuthJson();
+fraudeyeRequirePostJson();
 require_once 'db.php';
 header('Content-Type: application/json');
 

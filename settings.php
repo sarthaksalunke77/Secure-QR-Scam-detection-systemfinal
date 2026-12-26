@@ -446,7 +446,7 @@ function showToast(message) {
 
 function clearHistory() {
     if(confirm("Are you sure you want to permanently delete all scan history? This action cannot be undone.")) {
-        fetch('api/clear_history.php')
+        fetch('api/clear_history.php', { method: 'POST' })
             .then(response => response.json())
             .then(data => {
                 if(data.success) {

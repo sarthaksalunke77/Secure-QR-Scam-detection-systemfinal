@@ -1,4 +1,6 @@
 <?php
+require_once 'api/auth.php';
+fraudeyeRequireAuthPage();
 require_once 'api/db.php';
 
 $type = $_GET['type'] ?? 'all';
@@ -20,40 +22,25 @@ fwrite($output, "\xEF\xBB\xBF");
 // Output column headings
 fputcsv($output, ['ID', 'Original Payload', 'Final URL', 'Risk Level', 'Trust Score', 'Timestamp']);
 
-// Fetch all scans based on type
+// Fetch all scans based on type (PHP-computed timestamps for DB portability + prepared statements)
 try {
-    $query = "SELECT id, original_payload, final_url, risk_level, trust_score, timestamp FROM scan_sessions ";
-    
-    if ($type === 'weekly') {
-        $query .= "WHERE timestamp >= datetime('now', '-7 days') ";
-    } else if ($type === 'monthly') {
-        $query .= "WHERE timestamp >= datetime('now', '-1 month') ";
-    } else if ($type === 'dangerous') {
-        $query .= "WHERE risk_level = 'DANGEROUS' ";
-    }
-    
-    $query .= "ORDER BY timestamp DESC";
-    
-    // SQLite uses datetime('now', '-7 days'). If using MySQL, it would be DATE_SUB(NOW(), INTERVAL 7 DAY).
-    // The previous risk engine used SQLite. Let's make it compatible with both just in case, but standardizing on standard SQL if possible.
-    // Assuming SQLite based on previous files, `datetime('now', '-7 days')` is safest. Wait, if it's MySQL, `datetime` might fail.
-    // Let's use PHP to calculate the date string and pass it to the query to be 100% database agnostic!
-    
     $query = "SELECT scan_id, original_payload, final_url, risk_level, trust_score, timestamp FROM scan_sessions ";
-    
+    $params = [];
+
     if ($type === 'weekly') {
-        $date = date('Y-m-d H:i:s', strtotime('-7 days'));
-        $query .= "WHERE timestamp >= '$date' ";
+        $query .= "WHERE timestamp >= ? ";
+        $params[] = date('Y-m-d H:i:s', strtotime('-7 days'));
     } else if ($type === 'monthly') {
-        $date = date('Y-m-d H:i:s', strtotime('-1 month'));
-        $query .= "WHERE timestamp >= '$date' ";
+        $query .= "WHERE timestamp >= ? ";
+        $params[] = date('Y-m-d H:i:s', strtotime('-1 month'));
     } else if ($type === 'dangerous') {
         $query .= "WHERE risk_level = 'DANGEROUS' ";
     }
-    
+
     $query .= "ORDER BY timestamp DESC";
-    
-    $stmt = $db->query($query);
+
+    $stmt = $db->prepare($query);
+    $stmt->execute($params);
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         fputcsv($output, [
             $row['scan_id'],
