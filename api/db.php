@@ -21,10 +21,17 @@ try {
     $db->exec("CREATE TABLE IF NOT EXISTS users (
         user_id INTEGER PRIMARY KEY AUTOINCREMENT,
         email TEXT UNIQUE,
+        full_name TEXT,
         password_hash TEXT,
         role TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )");
+
+    // Ensure full_name column exists on pre-existing SQLite databases
+    $userCols = $db->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('full_name', $userCols, true)) {
+        $db->exec("ALTER TABLE users ADD COLUMN full_name TEXT");
+    }
 
     $db->exec("CREATE TABLE IF NOT EXISTS batch_jobs (
         batch_id TEXT PRIMARY KEY,

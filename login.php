@@ -2,6 +2,11 @@
 require_once __DIR__ . '/api/auth.php';
 fraudeyeStartSession();
 
+if (!empty($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
+    header('Location: index.php');
+    exit();
+}
+
 $isProd = fraudeyeIsProduction();
 $adminEmail = trim((string)(getenv('ADMIN_EMAIL') ?: ''));
 $adminPasswordHash = trim((string)(getenv('ADMIN_PASSWORD_HASH') ?: ''));
@@ -13,18 +18,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string)($_POST['password'] ?? '');
 
     if ($strictAuth) {
-        if ($adminEmail === '' || $adminPasswordHash === '') {
-            $loginError = 'Admin credentials are not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH environment variables.';
-        } elseif (hash_equals(strtolower($adminEmail), strtolower($email)) && password_verify($password, $adminPasswordHash)) {
+        if ($adminEmail !== '' && $adminPasswordHash !== '' && hash_equals(strtolower($adminEmail), strtolower($email)) && password_verify($password, $adminPasswordHash)) {
             session_regenerate_id(true);
             $_SESSION['logged_in'] = true;
             $_SESSION['username'] = 'Administrator';
             $_SESSION['role'] = 'Admin';
             header('Location: index.php');
             exit();
-        } else {
-            $loginError = 'Invalid email or password.';
         }
+
+        require_once __DIR__ . '/api/db.php';
+        $stmt = $db->prepare('SELECT user_id, email, full_name, password_hash, role FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1');
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user && !empty($user['password_hash']) && password_verify($password, $user['password_hash'])) {
+            session_regenerate_id(true);
+            $_SESSION['logged_in'] = true;
+            $_SESSION['user_id'] = (int)$user['user_id'];
+            $displayName = trim((string)($user['full_name'] ?? ''));
+            if ($displayName === '') {
+                $parts = explode('@', (string)$user['email']);
+                $displayName = ucfirst($parts[0]);
+            }
+            $_SESSION['username'] = $displayName;
+            $_SESSION['role'] = !empty($user['role']) ? $user['role'] : 'User';
+            header('Location: index.php');
+            exit();
+        }
+
+        $loginError = 'Invalid email or password.';
     } else {
         // Local development mode only (when APP_ENV != production and ADMIN_PASSWORD_HASH is unset)
         session_regenerate_id(true);
@@ -137,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="mt-8 text-center border-t border-gray-50 pt-6">
             <p class="text-xs text-gray-500 font-medium m-0">
-                Don't have an account? <a href="#" class="font-bold text-indigo-600 hover:text-indigo-800 no-underline">Request Access</a>
+                Don't have an account? <a href="register.php" class="font-bold text-indigo-600 hover:text-indigo-800 no-underline">Create Account</a>
             </p>
         </div>
     </div>
