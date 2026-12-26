@@ -1,0 +1,32 @@
+# Render Blueprint — Free Tier Docker Web Service for FraudEye
+# NOTE: Render Free tier does NOT include a persistent disk (ephemeral filesystem).
+# SQLite data at /var/data/fraudeye.db will reset on restart, sleep, or redeploy.
+# For persistent SQLite storage on Render, upgrade to a paid plan and add a disk at /var/data.
+
+services:
+  - type: web
+    name: fraudeye
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health.php
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/fraudeye.db
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: VT_API_KEY
+        sync: false
+      - key: GSB_API_KEY
+        sync: false
+      - key: ABUSEIPDB_API_KEY
+        sync: false
+      - key: RAPIDAPI_UPI_KEY
+        sync: false
+      - key: RAPIDAPI_UPI_HOST
+        value: upi-verification1.p.rapidapi.com

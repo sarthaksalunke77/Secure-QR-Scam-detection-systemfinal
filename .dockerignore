@@ -20,4 +20,5 @@ check_db.php
 check_report.php
 export-doc.cjs
 railway.json
+render.yaml
 
