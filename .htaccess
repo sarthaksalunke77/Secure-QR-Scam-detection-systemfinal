@@ -30,8 +30,10 @@ Options -Indexes
     # Block direct HTTP access to non-runtime folders and VCS metadata
     RewriteRule ^(\.git|backend|frontend|final\ year\ project\ 26-27|api/db|api/services)(/|$) - [F,L,NC]
 
-    # Force HTTPS in production (supports reverse proxies like Railway / Render / Cloudflare)
+    # Force HTTPS in production (supports reverse proxies; exempt Railway internal healthcheck)
+    RewriteCond %{REQUEST_URI} !^/health\.php$ [NC]
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+    RewriteCond %{HTTP_HOST} !^healthcheck\.railway\.app$ [NC]
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
