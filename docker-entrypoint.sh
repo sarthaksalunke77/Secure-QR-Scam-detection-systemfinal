@@ -28,6 +28,6 @@ if [ ! -f "$DB_FILE" ] && [ -f /var/www/html/api/db/fraudeye.db ]; then
 fi
 
 # Verify DB can be initialized on startup (creates schema cleanly on fresh volume)
-su -s /bin/sh www-data -c "php -r \"require '/var/www/html/api/db.php';\"" || echo "Warning: DB initialization deferred to first request"
+su -s /bin/sh www-data -c "DB_PATH=\"${DB_FILE}\" APP_ENV=\"${APP_ENV:-production}\" php -r \"require '/var/www/html/api/db.php';\"" || echo "Warning: DB initialization deferred to first request"
 
 exec apache2-foreground
